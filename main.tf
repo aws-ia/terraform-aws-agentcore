@@ -15,8 +15,9 @@ resource "awscc_bedrockagentcore_runtime" "runtime_code" {
     code_configuration = {
       code = {
         s3 = {
-          bucket = each.value.code_s3_bucket != null ? each.value.code_s3_bucket : aws_s3_bucket.runtime[each.key].id
-          prefix = each.value.code_s3_key != null ? each.value.code_s3_key : "source.zip"
+          bucket     = each.value.code_s3_bucket != null ? each.value.code_s3_bucket : aws_s3_bucket.runtime[each.key].id
+          prefix     = each.value.code_s3_key != null ? each.value.code_s3_key : "source.zip"
+          version_id = each.value.code_s3_bucket != null ? each.value.code_s3_version_id : null
         }
       }
       entry_point = each.value.code_entry_point

@@ -2,6 +2,12 @@
 
 Integration tests that validate the AgentCore module examples.
 
+The S3 code version regression test uses mocked providers and does not deploy AWS resources. Run it independently with:
+
+```bash
+terraform test -filter=tests/00_code_runtime_version_id.tftest.hcl
+```
+
 **⚠️ ARM64 Requirement**: All runtime tests use CodeBuild to automatically build ARM64 binaries/images. No local Docker required.
 
 ## Running Tests
@@ -21,6 +27,7 @@ terraform test -filter='run.plan_*'
 
 Ordered from simplest to most complex:
 
+- `00_code_runtime_version_id.tftest.hcl` - Mocked runtime artifact version selection and module-managed CODE planning
 - `01_basic_code_runtime.tftest.hcl` - CODE runtime with ARM64 CodeBuild (~3-5min)
 - `02_basic_container_runtime.tftest.hcl` - CONTAINER runtime with ARM64 CodeBuild (~5-10min)
 - `03_complete.tftest.hcl` - All resources: 2 runtimes, memory, gateway, gateway target, browser, code interpreter (~10-15min)
