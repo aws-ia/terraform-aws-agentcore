@@ -28,13 +28,19 @@ data "aws_iam_policy_document" "runtime_assume_role" {
 # RUNTIME IAM
 # =============================================================================
 
-# Runtime IAM roles
-resource "aws_iam_role" "runtime" {
-  for_each = {
+# User-managed artifacts require a caller-supplied role. Its ARN may only be
+# available at apply time, so exclude those runtimes before deciding role keys.
+locals {
+  runtime_role_configs = {
     for name, config in var.runtimes :
     name => config
-    if config.execution_role_arn == null
+    if(config.source_type == "CODE" ? config.code_source_path != null : config.container_source_path != null) && config.execution_role_arn == null
   }
+}
+
+# Runtime IAM roles
+resource "aws_iam_role" "runtime" {
+  for_each = local.runtime_role_configs
 
   name                 = "${var.project_prefix}-${each.key}-runtime"
   assume_role_policy   = data.aws_iam_policy_document.runtime_assume_role.json
@@ -58,11 +64,7 @@ resource "aws_iam_role_policy" "runtime" {
 }
 
 data "aws_iam_policy_document" "runtime_policy" {
-  for_each = {
-    for name, config in var.runtimes :
-    name => config
-    if config.execution_role_arn == null
-  }
+  for_each = local.runtime_role_configs
 
   statement {
     sid    = "AllowCloudWatchLogs"
