@@ -356,6 +356,14 @@ variable "gateway_targets" {
     ])
     error_message = "Gateway target names must match pattern ^([0-9a-zA-Z][-]?){1,100}$ (alphanumeric with optional hyphens, no underscores)."
   }
+
+  validation {
+    condition = alltrue([
+      for config in values(var.gateway_targets) :
+      config.type != "LAMBDA" || config.lambda_config != null
+    ])
+    error_message = "lambda_config is required when a gateway target has type LAMBDA."
+  }
 }
 
 # – Agent Core Browsers –
@@ -382,6 +390,14 @@ variable "browsers" {
     tags = optional(map(string))
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for config in values(var.browsers) :
+      !config.recording_enabled || config.recording_config != null
+    ])
+    error_message = "recording_config is required when a browser has recording_enabled set to true."
+  }
 }
 
 # – Agent Core Code Interpreters –
