@@ -381,6 +381,16 @@ data "aws_iam_policy_document" "gateway_policy" {
       ]
     }
   }
+
+  dynamic "statement" {
+    for_each = length(each.value.interceptor_configurations) > 0 ? [1] : []
+    content {
+      sid       = "AllowInterceptorLambdaInvocation"
+      effect    = "Allow"
+      actions   = ["lambda:InvokeFunction"]
+      resources = each.value.interceptor_configurations[*].interceptor.lambda.arn
+    }
+  }
 }
 
 # =============================================================================

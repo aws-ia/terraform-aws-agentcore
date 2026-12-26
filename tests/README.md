@@ -24,6 +24,7 @@ Ordered from simplest to most complex:
 - `01_basic_code_runtime.tftest.hcl` - CODE runtime with ARM64 CodeBuild (~3-5min)
 - `02_basic_container_runtime.tftest.hcl` - CONTAINER runtime with ARM64 CodeBuild (~5-10min)
 - `03_complete.tftest.hcl` - All resources: 2 runtimes, memory, gateway, gateway target, browser, code interpreter (~10-15min)
+- `04_gateway_interceptor_iam.tftest.hcl` - Gateway IAM policy for interceptor Lambdas (plan only, mocked providers, no AWS resources)
 
 **Note:** All runtime tests use CodeBuild to build ARM64 packages/images automatically. No local Docker required.
 
